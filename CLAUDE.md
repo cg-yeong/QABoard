@@ -64,3 +64,17 @@ Entity ↔ model mapping lives as `toModel()` / `toEntity()` extensions alongsid
 Managed via SPM through Tuist (`Tuist/Dependencies.swift`). Current packages: Alamofire, Moya, SnapKit, Then, Kingfisher, SwiftyJSON, Realm/RealmSwift (xcframework, not SPM).
 
 `TargetDependency` shorthands are defined at the bottom of `Tuist/ProjectDescriptionHelpers/Project+Templates.swift`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues are tracked in GitHub Issues for cg-yeong/QABoard, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the five default triage labels (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
