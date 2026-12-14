@@ -7,24 +7,26 @@
 
 import SwiftUI
 import Presentation
+import DesignSystem
 
 @main
 struct QABoardApp: SwiftUI.App {
-	
+    @StateObject var chosenTheme = ThemeColor()
+
 	var body: some Scene {
 		WindowGroup {
-			ContentView()
+            ContentView()
+                .environmentObject(chosenTheme)
 		}
 	}
 }
 
-
 struct ContentView: View {
 	var body: some View {
-		QnaTabView()
+        QnaTabView(activeTab: .library)
 	}
 }
 
 #Preview {
-	ContentView()
+    ContentView()
 }

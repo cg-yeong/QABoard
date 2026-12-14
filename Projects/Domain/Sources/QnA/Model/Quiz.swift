@@ -8,43 +8,124 @@
 import Foundation
 
 public struct Quiz: Equatable, Codable {
-    
+
     public var name: String
-    public var creationDate: Date?
     public var qnas: [QnA]
-    
+
+    public var creationDate: Date?
+
+    public init(name: String, qnas: [QnA], creationDate: Date? = nil) {
+        self.name = name
+        self.qnas = qnas
+        self.creationDate = creationDate
+    }
+
+    public static var `default`: Self {
+        Self.init(
+            name: "기본 퀴즈 예시",
+            qnas: [
+                QnA(
+                    question: "1번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답")
+                    ]
+                ),
+                QnA(
+                    question: "2번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답"),
+                        Answer("3번 소문항 답"),
+                        Answer("4번 소문항 답"),
+                        Answer("5번 소문항 답")
+                    ]
+                ),
+                QnA(
+                    question: "3번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답"),
+                        Answer("3번 소문항 답"),
+                        Answer("4번 소문항 답"),
+                        Answer("5번 소문항 답")
+                    ]
+                ),
+                QnA(
+                    question: "4번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답"),
+                        Answer("3번 소문항 답"),
+                        Answer("4번 소문항 답"),
+                        Answer("5번 소문항 답")
+                    ]
+                )
+            ],
+            creationDate: .now
+        )
+    }
+
+    public static var scoreDefault: Self {
+        Self.init(
+            name: "기본 퀴즈 예시",
+            qnas: [
+                QnA(
+                    question: "1번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답")
+                    ],
+                    status: -1
+                ),
+                QnA(
+                    question: "2번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답"),
+                        Answer("3번 소문항 답"),
+                        Answer("4번 소문항 답"),
+                        Answer("5번 소문항 답")
+                    ],
+                    status: -1
+                ),
+                QnA(
+                    question: "3번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답"),
+                        Answer("3번 소문항 답"),
+                        Answer("4번 소문항 답"),
+                        Answer("5번 소문항 답")
+                    ],
+                    status: 1
+                ),
+                QnA(
+                    question: "4번 질문 ?",
+                    answers: [
+                        Answer("1번 소문항 답"),
+                        Answer("2번 소문항 답"),
+                        Answer("3번 소문항 답"),
+                        Answer("4번 소문항 답"),
+                        Answer("5번 소문항 답")
+                    ],
+                    status: 1
+                )
+            ],
+            creationDate: .now
+        )
+    }
+
+    public static var empty: Self {
+        Self.init(name: "", qnas: [])
+    }
+
     enum CodingKeys: CodingKey {
         case name
         case creationDate
         case qnas
     }
-    
-    public static var `default`: Self {
-        Self.init(
-            name: "기본 예제",
-            creationDate: .now,
-            qnas: [
-                QnA(question: "01. 1번 문제 ㅋㅋ",
-                    answers: [
-                        1: "1번의 소문제 1번의 답",
-                        2: "1번의 소문제 2번의 답"
-                    ]),
-                QnA(question: "02. 2번 문제 ㅎㅎ",
-                    answers: [
-                        1: "2번의 소문제 1번의 답",
-                        2: "2번의 소문제 2번의 답",
-                        3: "2번의 소문제 3번의 답"
-                    ])
-            ]
-        )
-    }
-    
-    public init(name: String, creationDate: Date? = nil, qnas: [QnA]) {
-        self.name = name
-        self.creationDate = creationDate
-        self.qnas = qnas
-    }
-    
+
     public init(from decoder: Decoder) throws {
         let container: KeyedDecodingContainer<Quiz.CodingKeys> = try decoder.container(keyedBy: Quiz.CodingKeys.self)
         
@@ -61,7 +142,7 @@ public struct Quiz: Equatable, Codable {
         try container.encodeIfPresent(self.creationDate, forKey: Quiz.CodingKeys.creationDate)
         try container.encode(self.qnas, forKey: Quiz.CodingKeys.qnas)
     }
-    
+
 }
 
 public enum QuizQuery {
