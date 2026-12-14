@@ -13,7 +13,7 @@
 
 | 항목 | 결정 |
 |---|---|
-| 최소 지원 버전 | iOS 17.0 (iOS 18 API는 `if #available`) |
+| 최소 지원 버전 | iOS 18.0 (iOS 17.0 SwiftData의 연쇄 삭제 버그로 상향, ADR 0001) |
 | UI | SwiftUI, 1차는 탭바 없이 `NavigationStack` 하나 |
 | 동시성 | Swift 6 언어 모드(엄격한 동시성), Swift Concurrency (`async`/`await`, `AsyncStream`) |
 | 저장소 | SwiftData, App Group 컨테이너(`group.com.root0.QABoard`), `VersionedSchema` V1부터 시작, CloudKit 호환 제약 준수(모든 속성 기본값/옵셔널, `.unique` 금지, 관계 옵셔널) |
@@ -22,7 +22,7 @@
 | Repository | `@ModelActor` 구현. `@Model`은 Data 모듈 밖으로 나가지 않고, Domain의 `Sendable` struct로 변환해서 내보냄 |
 | ViewModel | `@MainActor @Observable`, `private(set) var uiState`(불변 `Equatable` struct) + 사용자 동작 메서드. 일회성 이벤트는 uiState의 옵셔널 필드 |
 | DI | 외부 라이브러리 없음. App 모듈의 `AppContainer`에서 조립, 위젯도 자기 컨테이너를 가짐 |
-| 테스트 | TDD. 단위 테스트는 Swift Testing(Domain 로직, ViewModel, 메모리 전용 SwiftData Repository). View는 TDD 대상이 아니고, 핵심 흐름만 XCUITest 스모크 테스트 |
+| 테스트 | TDD(Kent Beck, Tidy First). 단위 테스트는 Swift Testing(Domain 로직, ViewModel, 메모리 전용 SwiftData Repository). View는 TDD 대상이 아니고, 핵심 흐름만 XCUITest 스모크 테스트 |
 | 접근성 ID | 뷰를 작성할 때 바로 `accessibilityIdentifier` 지정. `<screen>.<element>` 형식, 공유 `AccessibilityID` 상수 |
 | 로컬라이징 | String Catalog(`Localizable.xcstrings`), 한국어 기본. 영어는 백로그 |
 | 디자인 | 시스템 색상 + 강조색 하나, 다크모드 자동, Dynamic Type 지원 |
@@ -53,7 +53,7 @@
 각 MVP는 테스트부터 화면까지 한 번에 동작하는 단위입니다. 이슈는 해당 MVP를 시작할 때 만들고, 끝나면 `develop-r0` → `main`으로 병합하고 `v0.<MVP번호>` 태그를 답니다.
 
 ### MVP 1: Deck/Card CRUD + 암기 + ReviewLog
-- **#A Chore: 기반 정리**: Realm·Pods·안 쓰는 의존성 제거, iOS 17·Swift 6 전환, Swift Testing 타깃 정리, App Group SwiftData 컨테이너 + VersionedSchema V1, `AccessibilityID` 네임스페이스, String Catalog, `legacy-realm` 태그 후 기존 코드 삭제, GitHub Actions 단위 테스트 CI, CLAUDE.md 갱신, GLOSSARY.md 작성, ADR 0001~0003 작성
+- **#A Chore: 기반 정리**: Realm·Pods·안 쓰는 의존성 제거, iOS 18·Swift 6 전환, Swift Testing 타깃 정리, App Group SwiftData 컨테이너 + VersionedSchema V1, `AccessibilityID` 네임스페이스, String Catalog, `legacy-realm` 태그 후 기존 코드 삭제, GitHub Actions 단위 테스트 CI, CLAUDE.md 갱신, GLOSSARY.md 작성, ADR 0001~0003 작성
 - **#B Feat: Deck 생성·목록·이름 변경·삭제**(구분 번호 포함)
 - **#C Feat: Card 추가·수정·삭제·순서 변경**
 - **#D Feat: 암기 세션**
@@ -114,5 +114,5 @@
 ## 5. 작업 방식
 
 - 기능 하나 = GitHub 이슈 하나 = `feat/#<이슈번호>-<요약>` 브랜치 하나, `develop-r0`로 PR
-- 커밋: `<타입>: <한글 메시지>`, 타입은 `Feat` `Fix` `Test` `Refactor` `Chore` `Docs`. TDD 순서대로 `Test:` → `Feat:` → `Refactor:`
+- 커밋: `<타입>: <한글 메시지>`, 타입은 `Feat` `Fix` `Test` `Refactor` `Chore` `Docs`. TDD로 만든 기능은 테스트가 통과하고 구현이 끝났을 때 커밋 1개로 남기고, 구조적 변화(`Refactor:`/`Chore:`)와 행동적 변화(`Feat:`/`Fix:`)는 커밋을 나눈다
 - 세부 규칙은 [CLAUDE.md](../CLAUDE.md)를 따름
