@@ -12,6 +12,7 @@ let workspace = Workspace(
             buildAction: .buildAction(targets: [.project(path: app.path, target: app.name)]),
             testAction: .targets(
                 Module.withUnitTests.map { .testableTarget(target: .project(path: $0.path, target: $0.unitTestsName)) }
+                    + [.testableTarget(target: .project(path: app.path, target: QABoardEnv.uiTestsName))]
             ),
             runAction: .runAction(executable: .project(path: app.path, target: app.name))
         ),
