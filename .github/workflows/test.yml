@@ -1,0 +1,22 @@
+name: 단위 테스트
+
+on:
+  pull_request:
+  push:
+    branches: [develop-r0, main]
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit-tests:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - name: Tuist 의존성 설치
+        run: tuist install
+      - name: 단위 테스트 실행
+        run: tuist test QABoard --skip-ui-tests --no-upload --no-selective-testing
