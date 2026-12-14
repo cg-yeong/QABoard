@@ -7,7 +7,7 @@ public enum QABoardEnv {
     public static let appGroupID = "group.com.root0.QABoard"
     public static let developmentRegion = "ko"
     public static let destinations: Destinations = [.iPhone]
-    public static let deploymentTargets: DeploymentTargets = .iOS("17.0")
+    public static let deploymentTargets: DeploymentTargets = .iOS("18.0")
 
     public static let baseSettings: SettingsDictionary = SettingsDictionary()
         .marketingVersion("0.1.0")
