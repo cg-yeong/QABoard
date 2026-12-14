@@ -1,23 +1,16 @@
-//
-//  Envirionment.swift
-//  ProjectDescriptionHelpers
-//
-//  Created by root0 on 2024/01/30.
-//
-
 import ProjectDescription
 
+/// 모든 모듈이 공유하는 프로젝트 환경 값
 public enum QABoardEnv {
     public static let appName = "QABoard"
-    public static let targetName = "QABoard"
-    public static let targetTestName = "\(targetName)Tests"
-    public static let organizationName = "com.raoot0"
-    public static let deploymentTargets: DeploymentTargets = .iOS("15.0")
-    public static let platform = Platform.iOS
-    public static let baseSetting: SettingsDictionary = SettingsDictionary()
-        .marketingVersion("1.0.0")
-        .currentProjectVersion("0")
-        .debugInformationFormat(.dwarfWithDsym)
-        .otherLinkerFlags(["-Objc"])
-        .bitcodeEnabled(false)
+    public static let bundleIDPrefix = "com.root0"
+    public static let appGroupID = "group.com.root0.QABoard"
+    public static let developmentRegion = "ko"
+    public static let destinations: Destinations = [.iPhone]
+    public static let deploymentTargets: DeploymentTargets = .iOS("17.0")
+
+    public static let baseSettings: SettingsDictionary = SettingsDictionary()
+        .marketingVersion("0.1.0")
+        .currentProjectVersion("1")
+        .swiftVersion("6.0")
 }

@@ -1,189 +1,52 @@
 import ProjectDescription
 
-/// Project helpers are functions that simplify the way you define your project.
-/// Share code to create targets, settings, dependencies,
-/// Create your own conventions, e.g: a func that makes sure all shared targets are "static frameworks"
-/// See https://docs.tuist.io/guides/helpers/
-
 public extension Project {
-    
-    static let bundleID = "com.root0"
-    static let iosVersion = "15.0"
-    
-    /// Helper function to create the Project for this ExampleApp
-    static func app(
-        name: String,
-        dependencies: [TargetDependency] = [],
-        resources: ProjectDescription.ResourceFileElements? = nil
-    ) -> Project {
-        return self.project(
-            name: name,
-            product: .app,
-            bundleID: bundleID + "\(name)",
-            dependencies: dependencies,
-            resources: resources
-        )
-    }
-    
+    /// 프레임워크 모듈과 (등록된 경우) 그 단위 테스트 타깃으로 이루어진 프로젝트
     static func module(
-        name: String,
-        platform: Platform = .iOS,
-        product: Product,
-        packages: [Package] = [],
+        _ module: Module,
+        product: Product = .framework,
         dependencies: [TargetDependency] = [],
-        sources: SourceFilesList = ["Sources/**"],
-        resources: ResourceFileElements? = nil,
-        infoPlist: InfoPlist = .default
+        resources: ResourceFileElements? = nil
     ) -> Project {
-        return project(
-            name: name,
-            platform: platform,
-            product: product,
-            packages: packages,
-            dependencies: dependencies,
-            sources: sources,
-            resources: resources,
-            infoPlist: infoPlist
+        Project(
+            name: module.name,
+            options: .standard,
+            settings: .standard,
+            targets: [
+                .target(
+                    name: module.name,
+                    destinations: QABoardEnv.destinations,
+                    product: product,
+                    bundleId: module.bundleID,
+                    deploymentTargets: QABoardEnv.deploymentTargets,
+                    sources: ["Sources/**"],
+                    resources: resources,
+                    dependencies: dependencies
+                ),
+            ] + module.unitTestTargets
         )
     }
 }
 
-public extension Project {
-    static func project(
-        name: String,
-        platform: Platform,
-        product: Product,
-        organizatinoName: String = QABoardEnv.organizationName,
-        packages: [Package] = [],
-        deploymentTargets: DeploymentTargets = .iOS(iosVersion),
-        dependencies: [TargetDependency] = [],
-        sources: SourceFilesList,
-        resources: ResourceFileElements? = nil,
-        infoPlist: InfoPlist
-    ) -> Project {
-        
-        let scripts: [TargetScript] = [.swiftLint]
-        let settings: Settings = .settings(
-            base: QABoardEnv.baseSetting,
-            configurations: [.debug(name: .debug), .release(name: .release)],
-            defaultSettings: .recommended
-        )
-        
-        let appTarget = Target.target(
-            name: name,
-            destinations: .iOS,
-            product: product,
-            bundleId: "\(organizatinoName).\(name)",
-            deploymentTargets: .iOS(iosVersion),
-            infoPlist: infoPlist,
-            sources: sources,
-            resources: resources,
-            scripts: scripts,
-            dependencies: dependencies
-        )
-        
-        let testTarget = Target.target(
-            name: "\(name)Tests",
-            destinations: .iOS,
+public extension Target {
+    /// `<모듈>Tests` 단위 테스트 타깃. 앱 모듈이면 앱을 호스트로 사용한다.
+    static func unitTests(for module: Module) -> Target {
+        .target(
+            name: module.unitTestsName,
+            destinations: QABoardEnv.destinations,
             product: .unitTests,
-            bundleId: "\(organizatinoName).\(name)Tests",
-            deploymentTargets: .iOS(iosVersion),
-            infoPlist: .default,
+            bundleId: "\(module.bundleID)Tests",
+            deploymentTargets: QABoardEnv.deploymentTargets,
             sources: ["Tests/**"],
-            dependencies: [.target(appTarget)]
-        )
-        
-        let targets: [Target] = [appTarget, testTarget]
-        
-        let schemes: [Scheme] = []
-        return Project(
-            name: name,
-            organizationName: organizatinoName,
-            packages: packages,
-            settings: settings,
-            targets: targets,
-            schemes: schemes
+            dependencies: [.target(name: module.name)]
         )
     }
 }
 
-extension Project {
-    public static func framework(name: String,
-                                 dependencies: [TargetDependency] = [],
-                                 resources: ProjectDescription.ResourceFileElements? = nil
-    ) -> Project {
-        return .project(name: name,
-                        product: .framework,
-                        bundleID: bundleID + ".\(name)",
-                        dependencies: dependencies,
-                        resources: resources)
-    }
-    
-    
-    
-    public static func project(
-        name: String,
-        product: Product,
-        bundleID: String,
-        schemes: [Scheme] = [],
-        dependencies: [TargetDependency] = [],
-        resources: ProjectDescription.ResourceFileElements? = nil
-    ) -> Project {
-        
-        let target = Target.target(
-            name: name,
-            destinations: .iOS,
-            product: product,
-            bundleId: bundleID,
-            deploymentTargets: .iOS(iosVersion),
-            infoPlist: .file(path: .relativeToRoot("Supporting Files/Info.plist")),
-            sources: ["Sources/**"],
-            resources: resources,
-            scripts: [.swiftLint],
-            dependencies: dependencies
-        )
-        
-        let testTarget = Target.target(
-            name: "\(name)Tests",
-            destinations: .iOS,
-            product: .unitTests,
-            bundleId: "\(bundleID)Tests",
-            deploymentTargets: .iOS(iosVersion),
-            infoPlist: .file(path: .relativeToRoot("Supporting Files/Info.plist")),
-            sources: ["Tests/**"],
-            dependencies: [.target(target)]
-        )
-        return Project(
-            name: name,
-            targets: [target, testTarget],
-            schemes: schemes
-        )
-    }
+public extension Project.Options {
+    static let standard: Project.Options = .options(developmentRegion: QABoardEnv.developmentRegion)
 }
 
-extension Scheme {
-    static func makeScheme(target: ConfigurationName, name: String) -> Scheme {
-        return Scheme.scheme(
-            name: name,
-            shared: true,
-            buildAction: .buildAction(targets: ["\(name)"]),
-            testAction: .targets(["\(name)Tests"], configuration: target, options: .options(coverage: true, codeCoverageTargets: ["\(name)"])),
-            runAction: .runAction(configuration: target),
-            archiveAction: .archiveAction(configuration: target),
-            profileAction: .profileAction(configuration: target),
-            analyzeAction: .analyzeAction(configuration: target)
-            
-        )
-    }
-}
-
-public extension TargetDependency {
-    static let alamofire: TargetDependency       = .external(name: "Alamofire")
-    static let moya: TargetDependency            = .external(name: "Moya")
-    static let snapKit: TargetDependency         = .external(name: "SnapKit")
-    static let then: TargetDependency            = .external(name: "Then")
-    static let kingfisher: TargetDependency      = .external(name: "Kingfisher")
-    static let swiftyJson: TargetDependency      = .external(name: "SwiftyJSON")
-    static let realmSwift: TargetDependency         = .xcframework(path: .relativeToManifest("Framework/RealmSwift.xcframework"))
-    static let realm: TargetDependency           = .xcframework(path: .relativeToManifest("Framework/Realm.xcframework"))
+public extension Settings {
+    static let standard: Settings = .settings(base: QABoardEnv.baseSettings, defaultSettings: .recommended)
 }

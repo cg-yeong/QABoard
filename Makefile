@@ -1,5 +1,11 @@
+TUIST = mise exec -- tuist
+
 project:
-	tuist clean
-	tuist fetch
-	tuist generate
-	pod install
+	$(TUIST) clean
+	$(TUIST) install
+	$(TUIST) generate --no-open
+
+test:
+	$(TUIST) test QABoard --skip-ui-tests
+
+.PHONY: project test
