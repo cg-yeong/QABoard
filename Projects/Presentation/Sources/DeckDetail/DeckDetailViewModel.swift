@@ -11,6 +11,8 @@ public final class DeckDetailViewModel {
 
     private let deckID: UUID
     private let repository: any CardRepository
+    /// 마지막으로 불러온 카드들. 수정할 카드의 내용을 찾을 때 쓴다.
+    private var cards: [Card] = []
 
     public init(deckID: UUID, title: String, repository: any CardRepository) {
         self.deckID = deckID
@@ -19,7 +21,6 @@ public final class DeckDetailViewModel {
     }
 
     public func load() async {
-        let cards: [Card]
         do {
             cards = try await repository.fetchCards(deckID: deckID)
         } catch {
@@ -50,6 +51,19 @@ public final class DeckDetailViewModel {
 
     public func startEditing(id: UUID) {
         uiState.editor = .edit(id)
+    }
+
+    /// 열린 입력 요청에 맞는 카드 입력 ViewModel. 요청이 없거나 카드를 찾을 수 없으면 `nil`
+    public func makeCardEditorViewModel() -> CardEditorViewModel? {
+        switch uiState.editor {
+        case .add:
+            return CardEditorViewModel(mode: .add(deckID: deckID), repository: repository)
+        case .edit(let id):
+            guard let card = cards.first(where: { $0.id == id }) else { return nil }
+            return CardEditorViewModel(mode: .edit(card), repository: repository)
+        case nil:
+            return nil
+        }
     }
 
     /// 입력 시트에서 바뀐 내용을 반영하도록 다시 불러온다.

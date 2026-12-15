@@ -63,6 +63,20 @@ struct DeckDetailViewModelTests {
         #expect(viewModel.uiState.editor == .edit(card.id))
     }
 
+    @Test("열린 입력 요청에 맞는 카드 입력 ViewModel을 만든다")
+    func makesEditorViewModelForRequest() async {
+        let card = Card.stub("apple", "사과")
+        let viewModel = makeViewModel(FakeCardRepository(cards: [card]))
+        await viewModel.load()
+        #expect(viewModel.makeCardEditorViewModel() == nil)
+
+        viewModel.startAdding()
+        #expect(viewModel.makeCardEditorViewModel()?.mode == .add(deckID: deckID))
+
+        viewModel.startEditing(id: card.id)
+        #expect(viewModel.makeCardEditorViewModel()?.mode == .edit(card))
+    }
+
     @Test("입력 시트가 닫히면 요청을 비우고 카드를 다시 불러온다")
     func reloadsWhenEditorCloses() async {
         let repository = FakeCardRepository()
