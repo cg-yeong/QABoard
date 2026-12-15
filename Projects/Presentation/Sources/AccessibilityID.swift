@@ -1,9 +1,23 @@
-/// UI 테스트가 화면 요소를 찾을 때 쓰는 `accessibilityIdentifier` 값
-///
-/// 형식은 `<screen>.<element>`이며, 화면마다 중첩 enum을 하나씩 둔다.
-/// UI 테스트 타깃이 이 파일을 함께 컴파일하므로 다른 파일에 의존하지 않게 유지한다.
+import Foundation
+
+/// 화면 요소의 접근성 ID. UI 테스트 타깃이 이 파일을 함께 컴파일하므로 다른 파일에 의존하지 않는다.
 public enum AccessibilityID {
-    public enum Root {
-        public static let title = "root.title"
+    public enum DeckList {
+        public static let addButton = "deckList.addButton"
+        public static let emptyState = "deckList.emptyState"
+        public static let renameButton = "deckList.renameButton"
+        public static let deleteButton = "deckList.deleteButton"
+        public static let confirmDeleteButton = "deckList.confirmDeleteButton"
+        public static let rowPrefix = "deckList.row."
+
+        public static func row(_ id: UUID) -> String {
+            rowPrefix + id.uuidString
+        }
+    }
+
+    public enum DeckEditor {
+        public static let titleField = "deckEditor.titleField"
+        public static let saveButton = "deckEditor.saveButton"
+        public static let cancelButton = "deckEditor.cancelButton"
     }
 }

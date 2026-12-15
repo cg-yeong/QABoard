@@ -51,10 +51,10 @@ public final class DeckListViewModel {
         uiState.pendingDeletion = uiState.rows.first { $0.id == id }
     }
 
-    public func confirmDelete() async {
-        guard let row = uiState.pendingDeletion else { return }
+    /// 확인창에서 고른 Deck을 지운다. 확인창이 먼저 닫혀 `pendingDeletion`이 비어 있어도 지운다.
+    public func confirmDelete(id: UUID) async {
         uiState.pendingDeletion = nil
-        guard await attempt(.delete, { try await repository.deleteDeck(id: row.id) }) else { return }
+        guard await attempt(.delete, { try await repository.deleteDeck(id: id) }) else { return }
         await load()
     }
 

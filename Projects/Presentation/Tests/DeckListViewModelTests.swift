@@ -99,11 +99,25 @@ struct DeckListViewModelTests {
         #expect(viewModel.uiState.pendingDeletion == DeckListUiState.Row(id: target.id, displayTitle: "영단어"))
         #expect(await repository.deletedIDs.isEmpty)
 
-        await viewModel.confirmDelete()
+        await viewModel.confirmDelete(id: target.id)
 
         #expect(viewModel.uiState.pendingDeletion == nil)
         #expect(await repository.deletedIDs == [target.id])
         #expect(viewModel.uiState.rows.map(\.displayTitle) == ["수학"])
+    }
+
+    @Test("확인창이 먼저 닫힌 뒤에 확인이 처리되어도 그 Deck을 지운다")
+    func confirmingAfterDialogDismissedStillDeletes() async {
+        let target = Deck.stub("영단어")
+        let repository = FakeDeckRepository(decks: [target])
+        let viewModel = DeckListViewModel(repository: repository)
+        await viewModel.load()
+        viewModel.requestDelete(id: target.id)
+
+        viewModel.cancelDelete()
+        await viewModel.confirmDelete(id: target.id)
+
+        #expect(await repository.deletedIDs == [target.id])
     }
 
     @Test("삭제를 취소하면 아무것도 지우지 않는다")
@@ -156,7 +170,7 @@ struct DeckListViewModelTests {
         viewModel.requestDelete(id: target.id)
         await repository.failNextCalls(with: StubError())
 
-        await viewModel.confirmDelete()
+        await viewModel.confirmDelete(id: target.id)
 
         #expect(viewModel.uiState.failure == .delete)
     }

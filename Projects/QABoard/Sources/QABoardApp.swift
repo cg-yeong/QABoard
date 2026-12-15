@@ -16,7 +16,7 @@ struct QABoardApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            DeckListView(viewModel: container.makeDeckListViewModel())
         }
     }
 }
