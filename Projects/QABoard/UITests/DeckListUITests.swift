@@ -7,9 +7,7 @@ final class DeckListUITests: XCTestCase {
     @MainActor
     override func setUp() async throws {
         continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchArguments = [LaunchArgument.uiTesting]
-        app.launch()
+        app = .launchForUITesting()
     }
 
     @MainActor
@@ -76,32 +74,21 @@ final class DeckListUITests: XCTestCase {
 
     @MainActor
     private func createDeck(_ title: String) {
-        let countBefore = rows().count
-        app.buttons[AccessibilityID.DeckList.addButton].tap()
-        let field = app.textFields[AccessibilityID.DeckEditor.titleField]
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.typeText(title)
-        app.buttons[AccessibilityID.DeckEditor.saveButton].tap()
-        XCTAssertTrue(rows().element(boundBy: countBefore).waitForExistence(timeout: 5))
-    }
-
-    @MainActor
-    private func rows() -> XCUIElementQuery {
-        app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", AccessibilityID.DeckList.rowPrefix))
+        app.createDeck(title)
     }
 
     @MainActor
     private func firstRow() -> XCUIElement {
-        rows().firstMatch
+        app.rows(withPrefix: AccessibilityID.DeckList.rowPrefix).firstMatch
     }
 
     @MainActor
     private func rowTitles() -> [String] {
-        rows().allElementsBoundByIndex.map(\.label)
+        app.rows(withPrefix: AccessibilityID.DeckList.rowPrefix).allElementsBoundByIndex.map(\.label)
     }
 
     @MainActor
     private func element(_ identifier: String) -> XCUIElement {
-        app.descendants(matching: .any)[identifier].firstMatch
+        app.element(identifier)
     }
 }
