@@ -176,4 +176,3 @@ struct DeckListViewModelTests {
     }
 }
 
-private struct StubError: Error {}

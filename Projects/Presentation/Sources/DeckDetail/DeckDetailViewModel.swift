@@ -1,0 +1,74 @@
+import Domain
+import Foundation
+import Observation
+import SwiftUI // MutableCollection.move(fromOffsets:toOffset:)
+
+/// Deck 상세(카드 목록) 화면의 상태와 사용자 동작
+@MainActor
+@Observable
+public final class DeckDetailViewModel {
+    public private(set) var uiState: DeckDetailUiState
+
+    private let deckID: UUID
+    private let repository: any CardRepository
+
+    public init(deckID: UUID, title: String, repository: any CardRepository) {
+        self.deckID = deckID
+        self.repository = repository
+        uiState = DeckDetailUiState(title: title)
+    }
+
+    public func load() async {
+        let cards: [Card]
+        do {
+            cards = try await repository.fetchCards(deckID: deckID)
+        } catch {
+            uiState.failure = .load
+            return
+        }
+        uiState.rows = cards.map { DeckDetailUiState.Row(id: $0.id, question: $0.question, answer: $0.answer) }
+    }
+
+    /// 확인 없이 바로 지운다. 스와이프한 행이 곧바로 사라지도록 화면에서 먼저 뺀다.
+    public func delete(id: UUID) async {
+        uiState.rows.removeAll { $0.id == id }
+        await persist(orRestoreReporting: .delete) { try await repository.deleteCard(id: id) }
+    }
+
+    /// 편집 모드에서 끌어 옮긴 순서를 화면에 먼저 반영하고 저장한다.
+    public func move(fromOffsets source: IndexSet, toOffset destination: Int) async {
+        uiState.rows.move(fromOffsets: source, toOffset: destination)
+        let orderedIDs = uiState.rows.map(\.id)
+        await persist(orRestoreReporting: .reorder) {
+            try await repository.reorderCards(deckID: deckID, orderedIDs: orderedIDs)
+        }
+    }
+
+    public func startAdding() {
+        uiState.editor = .add
+    }
+
+    public func startEditing(id: UUID) {
+        uiState.editor = .edit(id)
+    }
+
+    /// 입력 시트에서 바뀐 내용을 반영하도록 다시 불러온다.
+    public func editorDidClose() async {
+        uiState.editor = nil
+        await load()
+    }
+
+    public func dismissFailure() {
+        uiState.failure = nil
+    }
+
+    /// 화면에 먼저 반영한 변경을 저장한다. 실패하면 알리고 저장된 목록으로 되돌린다.
+    private func persist(orRestoreReporting failure: DeckDetailUiState.Failure, _ work: () async throws -> Void) async {
+        do {
+            try await work()
+        } catch {
+            uiState.failure = failure
+            await load()
+        }
+    }
+}
