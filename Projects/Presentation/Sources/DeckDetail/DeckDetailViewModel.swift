@@ -11,12 +11,22 @@ public final class DeckDetailViewModel {
 
     private let deckID: UUID
     private let repository: any CardRepository
+    private let reviewLogRepository: any ReviewLogRepository
+    private let studySettings: any StudySettingsRepository
     /// 마지막으로 불러온 카드들. 수정할 카드의 내용을 찾을 때 쓴다.
     private var cards: [Card] = []
 
-    public init(deckID: UUID, title: String, repository: any CardRepository) {
+    public init(
+        deckID: UUID,
+        title: String,
+        repository: any CardRepository,
+        reviewLogRepository: any ReviewLogRepository,
+        studySettings: any StudySettingsRepository
+    ) {
         self.deckID = deckID
         self.repository = repository
+        self.reviewLogRepository = reviewLogRepository
+        self.studySettings = studySettings
         uiState = DeckDetailUiState(title: title)
     }
 
@@ -70,6 +80,29 @@ public final class DeckDetailViewModel {
     public func editorDidClose() async {
         uiState.editor = nil
         await load()
+    }
+
+    /// 고른 순서로 암기 세션을 연다. 카드가 없으면 무시한다.
+    public func startStudy(order: StudyOrder) {
+        guard uiState.canStartStudy else { return }
+        uiState.study = order
+    }
+
+    /// 열린 암기 세션 요청에 맞는 ViewModel. 요청이 없으면 `nil`
+    public func makeStudyViewModel() -> StudyViewModel? {
+        guard let order = uiState.study else { return nil }
+        return StudyViewModel(
+            deckID: deckID,
+            title: uiState.title,
+            order: order,
+            cardRepository: repository,
+            reviewLogRepository: reviewLogRepository,
+            settings: studySettings
+        )
+    }
+
+    public func studyDidClose() async {
+        uiState.study = nil
     }
 
     public func dismissFailure() {
