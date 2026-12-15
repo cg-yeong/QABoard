@@ -3,17 +3,26 @@ import SwiftUI
 /// Deck 목록 화면. 앱의 첫 화면이다.
 public struct DeckListView: View {
     @State private var viewModel: DeckListViewModel
+    private let makeDeckDetailViewModel: (DeckListUiState.Row) -> DeckDetailViewModel
 
-    public init(viewModel: DeckListViewModel) {
+    /// - Parameter makeDeckDetailViewModel: 행을 눌러 들어갈 Deck 상세 화면의 ViewModel을 만든다.
+    public init(
+        viewModel: DeckListViewModel,
+        makeDeckDetailViewModel: @escaping (DeckListUiState.Row) -> DeckDetailViewModel
+    ) {
         _viewModel = State(initialValue: viewModel)
+        self.makeDeckDetailViewModel = makeDeckDetailViewModel
     }
 
     public var body: some View {
         NavigationStack {
             List(viewModel.uiState.rows) { row in
-                Text(row.displayTitle)
+                NavigationLink(value: row) { Text(row.displayTitle) }
                     .accessibilityIdentifier(AccessibilityID.DeckList.row(row.id))
                     .swipeActions { rowActions(for: row) }
+            }
+            .navigationDestination(for: DeckListUiState.Row.self) { row in
+                DeckDetailView(viewModel: makeDeckDetailViewModel(row))
             }
             .overlay { emptyState }
             .navigationTitle(Text("문제모음", bundle: .module))

@@ -3,7 +3,7 @@ import Foundation
 
 /// Deck 목록 화면의 상태
 public struct DeckListUiState: Equatable {
-    public struct Row: Equatable, Identifiable {
+    public struct Row: Hashable, Identifiable {
         public let id: UUID
         public let displayTitle: String
     }

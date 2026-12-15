@@ -20,4 +20,24 @@ public enum AccessibilityID {
         public static let saveButton = "deckEditor.saveButton"
         public static let cancelButton = "deckEditor.cancelButton"
     }
+
+    public enum DeckDetail {
+        public static let addButton = "deckDetail.addButton"
+        public static let editButton = "deckDetail.editButton"
+        public static let emptyState = "deckDetail.emptyState"
+        public static let deleteButton = "deckDetail.deleteButton"
+        public static let rowPrefix = "deckDetail.row."
+
+        public static func row(_ id: UUID) -> String {
+            rowPrefix + id.uuidString
+        }
+    }
+
+    public enum CardEditor {
+        public static let questionField = "cardEditor.questionField"
+        public static let answerField = "cardEditor.answerField"
+        public static let saveButton = "cardEditor.saveButton"
+        public static let closeButton = "cardEditor.closeButton"
+        public static let addedCount = "cardEditor.addedCount"
+    }
 }

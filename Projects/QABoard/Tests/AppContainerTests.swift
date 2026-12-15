@@ -34,4 +34,16 @@ struct AppContainerTests {
 
         #expect(viewModel.uiState.rows.map(\.displayTitle) == ["영단어"])
     }
+
+    @Test("Deck 상세 ViewModel은 컨테이너의 카드 저장소를 쓴다")
+    func deckDetailViewModelUsesContainerRepository() async throws {
+        let container = try AppContainer(storage: .inMemory)
+        let deck = try await container.deckRepository.createDeck(title: "영단어")
+        _ = try await container.cardRepository.addCard(deckID: deck.id, question: "apple", answer: "사과")
+        let viewModel = container.makeDeckDetailViewModel(deckID: deck.id, title: "영단어")
+
+        await viewModel.load()
+
+        #expect(viewModel.uiState.rows.map(\.question) == ["apple"])
+    }
 }
