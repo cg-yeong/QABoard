@@ -3,16 +3,31 @@ import SwiftUI
 /// Deck을 만들거나 이름을 바꿀 때 제목을 입력하는 시트
 struct DeckEditorSheet: View {
     let editor: DeckListUiState.Editor
-    let onTitleChange: @MainActor @Sendable (String) -> Void
+    let onTitleChange: (String) -> Void
     let onSave: () -> Void
     let onCancel: () -> Void
 
+    /// 입력 중인 제목. 바뀔 때마다 `onTitleChange`로 알린다.
+    @State private var title: String
     @FocusState private var isTitleFocused: Bool
+
+    init(
+        editor: DeckListUiState.Editor,
+        onTitleChange: @escaping (String) -> Void,
+        onSave: @escaping () -> Void,
+        onCancel: @escaping () -> Void
+    ) {
+        self.editor = editor
+        self.onTitleChange = onTitleChange
+        self.onSave = onSave
+        self.onCancel = onCancel
+        _title = State(initialValue: editor.title)
+    }
 
     var body: some View {
         NavigationStack {
             Form {
-                TextField(text: title) { Text("제목", bundle: .module) }
+                TextField(text: $title) { Text("제목", bundle: .module) }
                     .focused($isTitleFocused)
                     .submitLabel(.done)
                     .onSubmit { if editor.canSave { onSave() } }
@@ -32,12 +47,9 @@ struct DeckEditorSheet: View {
                 }
             }
             .onAppear { isTitleFocused = true }
+            .onChange(of: title) { _, newTitle in onTitleChange(newTitle) }
         }
         .presentationDetents([.medium])
-    }
-
-    private var title: Binding<String> {
-        Binding(get: { editor.title }, set: onTitleChange)
     }
 
     private var navigationTitle: Text {

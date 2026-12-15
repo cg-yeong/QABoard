@@ -88,7 +88,7 @@ public struct DeckListView: View {
         if let editor = viewModel.uiState.editor {
             DeckEditorSheet(
                 editor: editor,
-                onTitleChange: { viewModel.updateEditorTitle($0) },
+                onTitleChange: viewModel.updateEditorTitle,
                 onSave: { Task { await viewModel.saveEditor() } },
                 onCancel: viewModel.cancelEditor
             )
