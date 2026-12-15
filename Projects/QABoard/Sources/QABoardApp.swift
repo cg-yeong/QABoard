@@ -6,7 +6,10 @@ struct QABoardApp: App {
     private let container: AppContainer
 
     init() {
-        let storage = AppContainer.storage(for: ProcessInfo.processInfo.arguments)
+        let storage = AppContainer.storage(
+            for: ProcessInfo.processInfo.arguments,
+            environment: ProcessInfo.processInfo.environment
+        )
         do {
             container = try AppContainer(storage: storage)
         } catch {
