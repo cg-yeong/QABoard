@@ -1,5 +1,6 @@
 import Testing
 import Data
+import Presentation
 @testable import QABoard
 
 @Suite("AppContainer")
@@ -21,5 +22,16 @@ struct AppContainerTests {
         let container = try AppContainer(storage: .inMemory)
 
         #expect(container.modelContainer.configurations.first?.isStoredInMemoryOnly == true)
+    }
+
+    @Test("Deck 목록 ViewModel은 컨테이너의 저장소를 쓴다")
+    func deckListViewModelUsesContainerRepository() async throws {
+        let container = try AppContainer(storage: .inMemory)
+        _ = try await container.deckRepository.createDeck(title: "영단어")
+        let viewModel = container.makeDeckListViewModel()
+
+        await viewModel.load()
+
+        #expect(viewModel.uiState.rows.map(\.displayTitle) == ["영단어"])
     }
 }

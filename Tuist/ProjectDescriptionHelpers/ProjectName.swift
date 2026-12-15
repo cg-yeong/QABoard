@@ -19,7 +19,7 @@ public enum Module: String, CaseIterable {
     public var unitTestsName: String { "\(name)Tests" }
 
     /// 단위 테스트 타깃(`Tests/**`)을 가진 모듈. 테스트 소스가 없는 번들은 실행에 실패하므로 첫 테스트를 추가할 때 등록한다.
-    public static let withUnitTests: [Module] = [.data, .qaBoard]
+    public static let withUnitTests: [Module] = [.domain, .data, .presentation, .qaBoard]
 
     public var hasUnitTests: Bool { Self.withUnitTests.contains(self) }
 
