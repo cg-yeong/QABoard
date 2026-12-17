@@ -26,6 +26,9 @@ public enum AccessibilityID {
         public static let editButton = "deckDetail.editButton"
         public static let emptyState = "deckDetail.emptyState"
         public static let deleteButton = "deckDetail.deleteButton"
+        public static let studyButton = "deckDetail.studyButton"
+        public static let studyInOrderButton = "deckDetail.studyInOrderButton"
+        public static let studyShuffledButton = "deckDetail.studyShuffledButton"
         public static let rowPrefix = "deckDetail.row."
 
         public static func row(_ id: UUID) -> String {
@@ -39,5 +42,21 @@ public enum AccessibilityID {
         public static let saveButton = "cardEditor.saveButton"
         public static let closeButton = "cardEditor.closeButton"
         public static let addedCount = "cardEditor.addedCount"
+    }
+
+    public enum Study {
+        public static let card = "study.card"
+        public static let question = "study.question"
+        public static let answer = "study.answer"
+        public static let progress = "study.progress"
+        public static let knownButton = "study.knownButton"
+        public static let unknownButton = "study.unknownButton"
+        public static let closeButton = "study.closeButton"
+        public static let menuButton = "study.menuButton"
+        public static let gradeBeforeFlipToggle = "study.gradeBeforeFlipToggle"
+        public static let knownCount = "study.knownCount"
+        public static let unknownCount = "study.unknownCount"
+        public static let retryUnknownButton = "study.retryUnknownButton"
+        public static let doneButton = "study.doneButton"
     }
 }

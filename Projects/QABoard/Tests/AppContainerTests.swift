@@ -53,4 +53,30 @@ struct AppContainerTests {
 
         #expect(viewModel.uiState.rows.map(\.question) == ["apple"])
     }
+
+    @Test("Deck 상세에서 시작한 암기 세션은 컨테이너의 채점 기록 저장소에 기록한다")
+    func studyRecordsToContainerRepository() async throws {
+        let container = try AppContainer(storage: .inMemory)
+        let deck = try await container.deckRepository.createDeck(title: "영단어")
+        let card = try await container.cardRepository.addCard(deckID: deck.id, question: "apple", answer: "사과")
+        let detail = container.makeDeckDetailViewModel(deckID: deck.id, title: "영단어")
+        await detail.load()
+        detail.startStudy(order: .original)
+        let study = try #require(detail.makeStudyViewModel())
+
+        await study.start()
+        study.flip()
+        await study.grade(.known)
+
+        #expect(try await container.reviewLogRepository.fetchReviewLogs(cardID: card.id).map(\.result) == [.known])
+    }
+
+    @Test("메모리 전용 저장소를 쓰면 암기 설정도 실행할 때마다 처음 값으로 시작한다")
+    func inMemoryStorageResetsStudySettings() throws {
+        try AppContainer(storage: .inMemory).studySettings.setAllowsGradingBeforeFlip(true)
+
+        let relaunched = try AppContainer(storage: .inMemory)
+
+        #expect(relaunched.studySettings.allowsGradingBeforeFlip == false)
+    }
 }

@@ -11,7 +11,7 @@ struct DeckDetailViewModelTests {
     @Test("불러오면 Deck 제목과 카드 행이 순서대로 담긴다")
     func loadShowsCards() async {
         let cards = [Card.stub("apple", "사과"), .stub("banana", "바나나", sortIndex: 1)]
-        let viewModel = DeckDetailViewModel(deckID: deckID, title: "영단어", repository: FakeCardRepository(cards: cards))
+        let viewModel = makeViewModel(FakeCardRepository(cards: cards))
 
         await viewModel.load()
 
@@ -132,7 +132,54 @@ struct DeckDetailViewModelTests {
         #expect(viewModel.uiState.rows.map(\.id) == cards.map(\.id))
     }
 
+    @Test("카드가 있어야 암기를 시작할 수 있다")
+    func studyRequiresCards() async {
+        let empty = makeViewModel(FakeCardRepository())
+        await empty.load()
+        #expect(empty.uiState.canStartStudy == false)
+
+        empty.startStudy(order: .original)
+        #expect(empty.uiState.study == nil)
+
+        let filled = makeViewModel(FakeCardRepository(cards: [.stub("apple")]))
+        await filled.load()
+        #expect(filled.uiState.canStartStudy)
+    }
+
+    @Test("암기를 시작하면 고른 순서의 암기 세션 ViewModel을 만든다")
+    func startStudyMakesStudyViewModel() async throws {
+        let viewModel = makeViewModel(FakeCardRepository(cards: [.stub("apple"), .stub("pear", sortIndex: 1)]))
+        await viewModel.load()
+        #expect(viewModel.makeStudyViewModel() == nil)
+
+        viewModel.startStudy(order: .shuffled)
+
+        #expect(viewModel.uiState.study == .shuffled)
+        let study = try #require(viewModel.makeStudyViewModel())
+        #expect(study.order == .shuffled)
+        #expect(study.uiState.title == "영단어")
+        await study.start()
+        #expect(study.uiState.total == 2)
+    }
+
+    @Test("암기 세션을 닫으면 요청을 비운다")
+    func studyDidCloseClearsRequest() async {
+        let viewModel = makeViewModel(FakeCardRepository(cards: [.stub("apple")]))
+        await viewModel.load()
+        viewModel.startStudy(order: .original)
+
+        await viewModel.studyDidClose()
+
+        #expect(viewModel.uiState.study == nil)
+    }
+
     private func makeViewModel(_ repository: FakeCardRepository) -> DeckDetailViewModel {
-        DeckDetailViewModel(deckID: deckID, title: "영단어", repository: repository)
+        DeckDetailViewModel(
+            deckID: deckID,
+            title: "영단어",
+            repository: repository,
+            reviewLogRepository: FakeReviewLogRepository(),
+            studySettings: FakeStudySettingsRepository()
+        )
     }
 }

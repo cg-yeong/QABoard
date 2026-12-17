@@ -21,9 +21,9 @@ final class DeckDetailUITests: XCTestCase {
     @MainActor
     func testAddingCardsInARow() {
         app.buttons[AccessibilityID.DeckDetail.addButton].tap()
-        addCard(question: "apple", answer: "A")
+        app.addCard(question: "apple", answer: "A")
         XCTAssertEqual(app.element(AccessibilityID.CardEditor.questionField).value as? String, "")
-        addCard(question: "banana", answer: "B")
+        app.addCard(question: "banana", answer: "B")
         XCTAssertTrue(app.element(AccessibilityID.CardEditor.addedCount).label.contains("2"))
         app.buttons[AccessibilityID.CardEditor.closeButton].tap()
 
@@ -38,22 +38,22 @@ final class DeckDetailUITests: XCTestCase {
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertFalse(save.isEnabled)
 
-        type("apple", into: AccessibilityID.CardEditor.questionField)
+        app.type("apple", into: AccessibilityID.CardEditor.questionField)
         XCTAssertFalse(save.isEnabled)
 
-        type("A", into: AccessibilityID.CardEditor.answerField)
+        app.type("A", into: AccessibilityID.CardEditor.answerField)
         XCTAssertTrue(save.isEnabled)
     }
 
     @MainActor
     func testEditingCard() {
-        addSingleCard(question: "apple", answer: "A")
+        app.addCards([("apple", "A")])
 
         cardRows().firstMatch.tap()
         let question = app.element(AccessibilityID.CardEditor.questionField)
         XCTAssertTrue(question.waitForExistence(timeout: 5))
         XCTAssertEqual(question.value as? String, "apple")
-        type("s", into: AccessibilityID.CardEditor.questionField)
+        app.type("s", into: AccessibilityID.CardEditor.questionField)
         app.buttons[AccessibilityID.CardEditor.saveButton].tap()
 
         XCTAssertTrue(app.staticTexts["apples"].waitForExistence(timeout: 5))
@@ -62,7 +62,7 @@ final class DeckDetailUITests: XCTestCase {
 
     @MainActor
     func testDeletingCardBySwipe() {
-        addSingleCard(question: "apple", answer: "A")
+        app.addCards([("apple", "A")])
 
         cardRows().firstMatch.swipeLeft()
         app.buttons[AccessibilityID.DeckDetail.deleteButton].tap()
@@ -72,11 +72,7 @@ final class DeckDetailUITests: XCTestCase {
 
     @MainActor
     func testReorderingCardsInEditMode() {
-        app.buttons[AccessibilityID.DeckDetail.addButton].tap()
-        addCard(question: "one", answer: "1")
-        addCard(question: "two", answer: "2")
-        app.buttons[AccessibilityID.CardEditor.closeButton].tap()
-        XCTAssertTrue(cardRows().element(boundBy: 1).waitForExistence(timeout: 5))
+        app.addCards([("one", "1"), ("two", "2")])
 
         app.buttons[AccessibilityID.DeckDetail.editButton].tap()
         // 순서 손잡이의 이름은 기기 언어를 따른다("one 재정렬", "Reorder one").
@@ -89,31 +85,6 @@ final class DeckDetailUITests: XCTestCase {
     }
 
     // MARK: - 도우미
-
-    /// 열려 있는 입력 시트에 카드 한 장을 입력하고 추가한다.
-    @MainActor
-    private func addCard(question: String, answer: String) {
-        type(question, into: AccessibilityID.CardEditor.questionField)
-        type(answer, into: AccessibilityID.CardEditor.answerField)
-        app.buttons[AccessibilityID.CardEditor.saveButton].tap()
-    }
-
-    /// 카드 한 장을 추가하고 시트를 닫는다.
-    @MainActor
-    private func addSingleCard(question: String, answer: String) {
-        app.buttons[AccessibilityID.DeckDetail.addButton].tap()
-        addCard(question: question, answer: answer)
-        app.buttons[AccessibilityID.CardEditor.closeButton].tap()
-        XCTAssertTrue(cardRows().firstMatch.waitForExistence(timeout: 5))
-    }
-
-    @MainActor
-    private func type(_ text: String, into identifier: String) {
-        let field = app.element(identifier)
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
-        field.tap()
-        field.typeText(text)
-    }
 
     @MainActor
     private func cardRows() -> XCUIElementQuery {

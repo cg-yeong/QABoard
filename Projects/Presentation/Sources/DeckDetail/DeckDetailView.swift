@@ -3,6 +3,8 @@ import SwiftUI
 /// Deck 상세 화면. Deck의 카드를 보여주고 추가·수정·삭제·순서 변경을 한다.
 public struct DeckDetailView: View {
     @State private var viewModel: DeckDetailViewModel
+    /// "순서대로/섞어서" 선택지를 띄웠는지
+    @State private var isChoosingStudyOrder = false
 
     public init(viewModel: DeckDetailViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -18,9 +20,11 @@ public struct DeckDetailView: View {
             }
         }
         .overlay { emptyState }
+        .safeAreaInset(edge: .bottom) { studyButton }
         .navigationTitle(Text(verbatim: viewModel.uiState.title))
         .toolbar { toolbarContent }
         .sheet(isPresented: isEditorPresented) { editorSheet }
+        .fullScreenCover(isPresented: isStudyPresented) { studyCover }
         .alert(failureTitle, isPresented: isFailurePresented) {
             Button { viewModel.dismissFailure() } label: { Text("확인", bundle: .module) }
         }
@@ -74,6 +78,47 @@ public struct DeckDetailView: View {
                 Label { Text("새 카드", bundle: .module) } icon: { Image(systemName: "plus") }
             }
             .accessibilityIdentifier(AccessibilityID.DeckDetail.addButton)
+        }
+    }
+
+    // MARK: - 암기 세션
+
+    private var studyButton: some View {
+        Button { isChoosingStudyOrder = true } label: {
+            Label { Text("암기 시작", bundle: .module) } icon: { Image(systemName: "play.fill") }
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.borderedProminent)
+        .controlSize(.large)
+        .disabled(!viewModel.uiState.canStartStudy)
+        .accessibilityIdentifier(AccessibilityID.DeckDetail.studyButton)
+        // 선택지가 버튼 위에 붙어 뜨도록 버튼에 단다.
+        .confirmationDialog(
+            Text("어떤 순서로 외울까요?", bundle: .module),
+            isPresented: $isChoosingStudyOrder,
+            titleVisibility: .visible
+        ) {
+            Button { viewModel.startStudy(order: .original) } label: { Text("순서대로", bundle: .module) }
+                .accessibilityIdentifier(AccessibilityID.DeckDetail.studyInOrderButton)
+            Button { viewModel.startStudy(order: .shuffled) } label: { Text("섞어서", bundle: .module) }
+                .accessibilityIdentifier(AccessibilityID.DeckDetail.studyShuffledButton)
+        }
+        .padding()
+    }
+
+    private var isStudyPresented: Binding<Bool> {
+        Binding(
+            get: { viewModel.uiState.study != nil },
+            set: { isPresented in
+                if !isPresented { Task { await viewModel.studyDidClose() } }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private var studyCover: some View {
+        if let studyViewModel = viewModel.makeStudyViewModel() {
+            StudyView(viewModel: studyViewModel)
         }
     }
 
