@@ -1,32 +1,27 @@
-//
-//  QABoardApp.swift
-//  QABoard
-//
-//  Created by root0 on 2023/11/15.
-//
-
-import SwiftUI
 import Presentation
-import DesignSystem
+import SwiftUI
 
 @main
-struct QABoardApp: SwiftUI.App {
-    @StateObject var chosenTheme = ThemeColor()
+struct QABoardApp: App {
+    private let container: AppContainer
 
-	var body: some Scene {
-		WindowGroup {
-            ContentView()
-                .environmentObject(chosenTheme)
-		}
-	}
-}
+    init() {
+        let storage = AppContainer.storage(
+            for: ProcessInfo.processInfo.arguments,
+            environment: ProcessInfo.processInfo.environment
+        )
+        do {
+            container = try AppContainer(storage: storage)
+        } catch {
+            fatalError("저장소를 열 수 없습니다: \(error)")
+        }
+    }
 
-struct ContentView: View {
-	var body: some View {
-        QnaTabView(activeTab: .library)
-	}
-}
-
-#Preview {
-    ContentView()
+    var body: some Scene {
+        WindowGroup {
+            DeckListView(viewModel: container.makeDeckListViewModel()) { row in
+                container.makeDeckDetailViewModel(deckID: row.id, title: row.displayTitle)
+            }
+        }
+    }
 }
