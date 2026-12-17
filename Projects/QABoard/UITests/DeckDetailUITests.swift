@@ -78,7 +78,13 @@ final class DeckDetailUITests: XCTestCase {
         // 순서 손잡이의 이름은 기기 언어를 따른다("one 재정렬", "Reorder one").
         let handles = app.buttons.matching(NSPredicate(format: "label ENDSWITH '재정렬' OR label BEGINSWITH 'Reorder'"))
         XCTAssertTrue(handles.element(boundBy: 1).waitForExistence(timeout: 5))
-        handles.element(boundBy: 1).press(forDuration: 0.5, thenDragTo: handles.element(boundBy: 0))
+        // 대상 행의 가운데에서 놓으면 순서가 바뀌는 경계라서, 느려지면 가끔 그대로 남는다.
+        // 리스트 밖(첫 행 위)까지 끌면 iOS 27에서는 순서 변경이 취소되므로,
+        // 첫 행 안의 위쪽까지 천천히 끌고 잠깐 머문 뒤 놓는다.
+        let source = handles.element(boundBy: 1).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let firstRow = cardRows().element(boundBy: 0).frame
+        let target = source.withOffset(CGVector(dx: 0, dy: firstRow.minY + firstRow.height * 0.2 - source.screenPoint.y))
+        source.press(forDuration: 0.5, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.3)
         app.buttons[AccessibilityID.DeckDetail.editButton].tap()
 
         XCTAssertEqual(cardQuestions(), ["two", "one"])
