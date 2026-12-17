@@ -101,8 +101,8 @@ struct SwiftDataCardRepositoryTests {
     func deletesCardWithLogs() async throws {
         let card = try await repository.addCard(deckID: deck.id, question: "apple", answer: "사과")
         let kept = try await repository.addCard(deckID: deck.id, question: "banana", answer: "바나나")
-        try addLog(toCardID: card.id)
-        try addLog(toCardID: kept.id)
+        try await addLog(toCardID: card.id)
+        try await addLog(toCardID: kept.id)
 
         try await repository.deleteCard(id: card.id)
 
@@ -139,11 +139,9 @@ struct SwiftDataCardRepositoryTests {
         }
     }
 
-    /// 저장소 밖에서 카드에 채점 기록을 붙인다(ReviewLog 저장소는 #10에서 만든다).
-    private func addLog(toCardID id: UUID) throws {
-        let context = ModelContext(container)
-        let card = try #require(try context.fetch(FetchDescriptor<CardEntity>(predicate: #Predicate { $0.id == id })).first)
-        ReviewLogEntity(resultRaw: "known", sourceRaw: "app").card = card
-        try context.save()
+    /// 같은 컨테이너의 채점 기록 저장소로 카드에 기록을 하나 남긴다.
+    private func addLog(toCardID id: UUID) async throws {
+        _ = try await SwiftDataReviewLogRepository(modelContainer: container)
+            .record(cardID: id, result: .known, source: .app, reviewedAt: .now)
     }
 }
